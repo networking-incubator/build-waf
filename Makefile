@@ -14,7 +14,7 @@ BUNDLE_TAG   ?= localhost/waf-operator-bundle:$(TAG)
 
 # The bundle image is built from committed manifests rather than generated at
 # build time, so the CSV is a real prerequisite.
-BUNDLE_CSV := images/bundle/manifests/coraza-kubernetes-operator.clusterserviceversion.yaml
+BUNDLE_CSV := images/bundle/manifests/web-application-firewall.clusterserviceversion.yaml
 
 .DEFAULT_GOAL := help
 
