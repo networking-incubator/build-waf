@@ -36,7 +36,7 @@ VERSION=""
 CHANNEL=""
 OPERATOR_IMAGE=""
 REPLACES=""
-PACKAGE_NAME="coraza-kubernetes-operator"
+PACKAGE_NAME="web-application-firewall"
 
 die() { echo "error: $*" >&2; exit 1; }
 
