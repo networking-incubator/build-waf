@@ -6,6 +6,8 @@ metadata:
     app.kubernetes.io/name: coraza-kubernetes-operator
     app.kubernetes.io/instance: coraza-kubernetes-operator
     control-plane: coraza-controller-manager
+  annotations:
+    service.beta.openshift.io/serving-cert-secret-name: coraza-kubernetes-operator-service-ca-cert
 spec:
   type: ClusterIP
   ports:

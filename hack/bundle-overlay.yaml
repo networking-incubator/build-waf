@@ -50,6 +50,14 @@ metadata:
     features.operators.openshift.io/csi: "false"
 
 spec:
+  # The upstream template (bundle/base/csv-template.yaml) hardcodes this to
+  # the chart's own name, "Coraza Kubernetes Operator". Override with our
+  # product name - this is a display-only string, not referenced by any
+  # other manifest, so overriding it here carries none of the risk that
+  # renaming the chart's generated resource names (Service, Secret,
+  # ConfigMap, ServiceAccount) would.
+  displayName: Web Application Firewall
+
   # Not emitted by the upstream generator. Required for disconnected installs
   # and checked at release time. Every image the operator needs at runtime must be
   # listed here, digest-pinned.

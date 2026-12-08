@@ -23,6 +23,10 @@
 #       --operator-image quay.io/.../waf-operator@sha256:... \
 #       --wasm-image     quay.io/.../waf-proxy-wasm@sha256:...
 #
+# --out-dir defaults to images/bundle. It also exists to regenerate
+# images/bundle-ci/ - the QE-only variant pinned to the build registry
+# instead of registry.redhat.io, kept in step with images/bundle/ by hand.
+#
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -37,6 +41,13 @@ CHANNEL=""
 OPERATOR_IMAGE=""
 REPLACES=""
 PACKAGE_NAME="web-application-firewall"
+# The upstream chart's own directory/name, independent of PACKAGE_NAME above.
+# PACKAGE_NAME is our downstream OLM package identity; this is wherever the
+# chart happens to live in the submodule. They drifted apart when the
+# submodule renamed its chart from web-application-firewall to
+# coraza-kubernetes-operator - keep this in step with
+# coraza-kubernetes-operator/charts/*/Chart.yaml's name field.
+CHART_DIR_NAME="coraza-kubernetes-operator"
 
 die() { echo "error: $*" >&2; exit 1; }
 
@@ -46,6 +57,7 @@ while [[ $# -gt 0 ]]; do
         --channel)        CHANNEL="$2"; shift 2 ;;
         --operator-image) OPERATOR_IMAGE="$2"; shift 2 ;;
         --replaces)       REPLACES="$2"; shift 2 ;;
+        --out-dir)        OUT_DIR="${REPO_ROOT}/$2"; shift 2 ;;
         *) die "unknown argument: $1" ;;
     esac
 done
@@ -86,7 +98,7 @@ cp -r "${UPSTREAM}/bundle/base" "${WORK_DIR}/bundle/base"
 # Called directly rather than via "make bundle" so that the 'helm.sync'
 # prerequisite does not write into the submodule's tracked files.
 ( cd "${UPSTREAM}" && python3 hack/generate_bundle.py \
-    --chart-dir      "charts/${PACKAGE_NAME}" \
+    --chart-dir      "charts/${CHART_DIR_NAME}" \
     --bundle-dir     "${WORK_DIR}/bundle" \
     --version        "v${VERSION}" \
     --image          "${OPERATOR_IMAGE}" \
@@ -126,7 +138,7 @@ mv "${CSV}.merged" "${CSV}"
 # generator emits permissions itself.
 ROLE_RULES="${WORK_DIR}/role-rules.yaml"
 ( cd "${UPSTREAM}" && helm template "${PACKAGE_NAME}" \
-    "charts/${PACKAGE_NAME}" \
+    "charts/${CHART_DIR_NAME}" \
     --namespace coraza-system \
     --kube-version 1.32.0 \
     --version "${VERSION}" \
