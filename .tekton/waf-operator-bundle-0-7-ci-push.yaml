@@ -1,0 +1,53 @@
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  annotations:
+    build.appstudio.openshift.io/repo: https://github.com/networking-incubator/build-waf?rev={{revision}}
+    build.appstudio.redhat.com/commit_sha: '{{revision}}'
+    build.appstudio.redhat.com/target_branch: '{{target_branch}}'
+    pipelinesascode.tekton.dev/cancel-in-progress: "false"
+    pipelinesascode.tekton.dev/max-keep-runs: "3"
+    pipelinesascode.tekton.dev/on-cel-expression: >-
+      event == "push" && target_branch == "main" &&
+      ( "images/bundle-ci/***".pathChanged() ||
+      ".tekton/waf-operator-bundle-0-7-ci-***".pathChanged() )
+  labels:
+    appstudio.openshift.io/application: waf-0-7
+    appstudio.openshift.io/component: waf-operator-bundle-0-7-ci
+    pipelines.appstudio.openshift.io/type: build
+  name: waf-operator-bundle-0-7-ci-on-push
+  namespace: waf-tenant
+spec:
+  params:
+  - name: git-url
+    value: '{{source_url}}'
+  - name: revision
+    value: '{{revision}}'
+  - name: output-image
+    value: quay.io/redhat-user-workloads/waf-tenant/waf-0-7/waf-operator-bundle-ci:{{revision}}
+  - name: dockerfile
+    value: images/bundle-ci/Containerfile
+  # No prefetch-input: the bundle is FROM scratch and only COPYs files that
+  # are already in the repository, so it resolves nothing and needs no
+  # network even before this was turned on.
+  - name: hermetic
+    value: "true"
+  # Produces the source container the release policy requires.
+  - name: build-source-image
+    value: "true"
+  pipelineRef:
+    resolver: git
+    params:
+    - name: url
+      value: '{{source_url}}'
+    - name: revision
+      value: '{{revision}}'
+    - name: pathInRepo
+      value: .tekton/pipelines/docker-build-oci-ta.yaml
+  taskRunTemplate:
+    serviceAccountName: build-pipeline-waf-operator-bundle-0-7-ci
+  workspaces:
+  - name: git-auth
+    secret:
+      secretName: '{{ git_auth_secret }}'
+status: {}
