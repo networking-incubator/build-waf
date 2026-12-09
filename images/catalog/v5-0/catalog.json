@@ -1,3 +1,3 @@
 {"schema":"olm.package","name":"web-application-firewall","defaultChannel":"stable-v0.7"}
 {"schema":"olm.channel","name":"stable-v0.7","package":"web-application-firewall","entries":[{"name":"web-application-firewall.v0.7.0"}]}
-{"schema":"olm.bundle","name":"web-application-firewall.v0.7.0","package":"web-application-firewall","image":"registry.redhat.io/waf-tech-preview/waf-operator-bundle@sha256:31b9d65face42019dfbf46f39b9f920ca3635f3b312f2d90c51bfa8e5b9170ae","properties":[{"type":"olm.package","value":{"packageName":"web-application-firewall","version":"0.7.0"}}]}
+{"schema":"olm.bundle","name":"web-application-firewall.v0.7.0","package":"web-application-firewall","image":"registry.redhat.io/waf-tech-preview/waf-operator-bundle@sha256:a2fd54eed35c34d4b560287c3260b30bf43aed8e1815a08f5176ab7b2e5bb186","properties":[{"type":"olm.package","value":{"packageName":"web-application-firewall","version":"0.7.0"}}]}
