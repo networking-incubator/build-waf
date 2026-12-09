@@ -122,7 +122,7 @@ metadata:
       ]
     capabilities: Basic Install
     categories: Security
-    containerImage: registry.redhat.io/waf-1/waf-rhel9-operator@sha256:3971d20305964e367b31598b53ea5c5401722634ce61848d7b2a5d2423868c4b
+    containerImage: registry.redhat.io/waf-1/waf-rhel9-operator@sha256:529f6c4c8a8279c46e61e5bad8fdd33cd28cdff4f8a985c99febdae73beff001
     repository: https://github.com/networking-incubator/coraza-kubernetes-operator
     support: Red Hat
     operators.openshift.io/valid-subscription: '["Red Hat Web Application Firewall"]'
@@ -339,7 +339,7 @@ spec:
                 enableServiceLinks: false
                 containers:
                   - name: manager
-                    image: registry.redhat.io/waf-1/waf-rhel9-operator@sha256:3971d20305964e367b31598b53ea5c5401722634ce61848d7b2a5d2423868c4b
+                    image: registry.redhat.io/waf-1/waf-rhel9-operator@sha256:529f6c4c8a8279c46e61e5bad8fdd33cd28cdff4f8a985c99febdae73beff001
                     imagePullPolicy: IfNotPresent
                     command:
                       - /manager
@@ -500,4 +500,4 @@ spec:
   minKubeVersion: 1.32.0
   relatedImages:
     - name: waf-operator
-      image: registry.redhat.io/waf-1/waf-rhel9-operator@sha256:3971d20305964e367b31598b53ea5c5401722634ce61848d7b2a5d2423868c4b
+      image: registry.redhat.io/waf-1/waf-rhel9-operator@sha256:529f6c4c8a8279c46e61e5bad8fdd33cd28cdff4f8a985c99febdae73beff001
