@@ -1,0 +1,24 @@
+---
+# Generic-fetcher lockfile (Hermeto/cachi2 "generic" package manager). Pins
+# the Binaryen release used to merge the WASI Preview 1 ENOSYS stubs
+# (coraza-kubernetes-operator/hack/wasi-stub.wat) into the compiled
+# envoy-coraza module, so it loads on Envoy builds that implement only part
+# of WASI Preview 1. See the Containerfile's wasm-builder stage for how these
+# are used, and coraza-kubernetes-operator/hack/install-binaryen.sh for the
+# upstream (network-fetching, non-hermetic) equivalent this replaces.
+#
+# BINARYEN_VERSION here must match the version install-binaryen.sh pins, or
+# a local build (which still uses that script) and the Konflux build fetch
+# different Binaryen releases. Bump both together.
+#
+# Only the architectures this image builds for (see build-platforms in
+# .tekton/waf-operator-0-7-*.yaml) are listed.
+metadata:
+  version: "1.0"
+artifacts:
+  - download_url: https://github.com/WebAssembly/binaryen/releases/download/version_123/binaryen-version_123-x86_64-linux.tar.gz
+    checksum: sha256:e959f2170af4c20c552e9de3a0253704d6a9d2766e8fdb88e4d6ac4bae9388fe
+    filename: binaryen-version_123-x86_64-linux.tar.gz
+  - download_url: https://github.com/WebAssembly/binaryen/releases/download/version_123/binaryen-version_123-aarch64-linux.tar.gz
+    checksum: sha256:4b6bd61ba6cd3b18c993b4657d93426c782f9b91b74be0d38018cd8be1319376
+    filename: binaryen-version_123-aarch64-linux.tar.gz

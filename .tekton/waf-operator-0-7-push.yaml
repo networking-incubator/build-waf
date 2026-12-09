@@ -50,18 +50,21 @@ spec:
   # build then runs with no network.
   - name: hermetic
     value: "true"
-  # Three package managers, because the image is built from three sources:
+  # Four package managers, because the image is built from four sources:
   # the operator's Go module, the Rust workspace that produces the embedded
-  # wasm module, and the RPMs the Rust toolchain needs. Paths are relative to
-  # the repository root.
+  # wasm module, the RPMs the Rust toolchain needs, and the Binaryen release
+  # used to merge WASI stubs into the compiled wasm module. Paths are
+  # relative to the repository root.
   #
-  #   gomod   images/operator/go-mod-pin   reads go.mod
-  #   rpm     images/operator              reads rpms.lock.yaml
-  #   cargo   coraza-rs                    reads Cargo.lock
+  #   gomod     images/operator/go-mod-pin   reads go.mod
+  #   rpm       images/operator              reads rpms.lock.yaml
+  #   cargo     coraza-rs                    reads Cargo.lock
+  #   generic   images/operator              reads artifacts.lock.yaml
   #
   # Each prefetch input sits beside the thing it describes: the RPM lockfile
   # next to the Containerfile that installs those packages, Cargo.lock at the
-  # root of its source submodule.
+  # root of its source submodule, the Binaryen lockfile next to the
+  # Containerfile stage that invokes wasm-merge.
   #
   # gomod points at images/operator/go-mod-pin, not at the
   # coraza-kubernetes-operator submodule, because prefetch runs
@@ -77,7 +80,7 @@ spec:
   # base image. Nothing enforces that they stay identical - see the header of
   # images/operator/rpms.in.yaml for what to do when either changes.
   - name: prefetch-input
-    value: '[{"type": "gomod", "path": "images/operator/go-mod-pin"}, {"type": "rpm", "path": "images/operator"}, {"type": "cargo", "path": "coraza-rs"}]'
+    value: '[{"type": "gomod", "path": "images/operator/go-mod-pin"}, {"type": "rpm", "path": "images/operator"}, {"type": "cargo", "path": "coraza-rs"}, {"type": "generic", "path": "images/operator"}]'
   # Produces the source container the release policy requires.
   - name: build-source-image
     value: "true"

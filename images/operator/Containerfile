@@ -143,32 +143,66 @@ RUN if [ -n "${CARGO_FEATURES}" ]; then \
       cargo build --locked --release --target "${TARGET}" -p envoy-coraza; \
     fi
 
-# TODO(decide before release): WASI import stubs.
+# WASI import stubs.
 #
 # Rust std for wasm32-wasip1 unconditionally imports a handful of filesystem
 # functions (fd_filestat_get, fd_readdir, path_create_directory,
 # path_filestat_get, path_unlink_file) because std::fs is reachable in the
 # binary, whether or not any code path calls it. Envoy releases before 1.40
 # implement only part of WASI Preview 1 and refuse to instantiate a module
-# with imports they do not recognise, so the module will not load on, for
-# example, the Envoy 1.39 shipped with Istio 1.31.
+# with imports they do not recognise, so the module will not load - confirmed
+# by a failed load on OpenShift's Envoy build. The same fix belongs in
+# images/coraza-wasm/Containerfile once that stage exists.
 #
 # Upstream solves this by linking the ENOSYS stubs in
-# envoy-coraza/wasi-stub.wat over the compiled module with Binaryen's wasm-as
-# and wasm-merge. That step is omitted here because Binaryen has no RPM in UBI
-# or RHEL, so adding it would mean a checksum-pinned upstream tarball and
-# would break this stage's "distro packages only" property. It is omitted in
-# images/coraza-wasm/Containerfile for the same reason; resolve both together.
+# coraza-kubernetes-operator/hack/wasi-stub.wat over the compiled module with
+# Binaryen's wasm-as and wasm-merge (see that submodule's hack/wasm.sh and
+# hack/install-binaryen.sh). This stage does the same merge, invoking the
+# submodule's own wasi-stub.wat rather than copying its text, but cannot
+# invoke install-binaryen.sh as-is: that script downloads Binaryen over the
+# network, and this stage is network-isolated. Binaryen has no RPM in UBI or
+# RHEL either, so it cannot join the dnf install above.
 #
-# Resolve one of:
-#   - confirm the target Envoy is 1.40 or newer, in which case the stubs are
-#     unnecessary and this note can be deleted; or
-#   - add Binaryen as a prefetched, checksum-pinned artifact and perform the
-#     merge here.
+# Instead Binaryen is a prefetched, checksum-pinned artifact: the "generic"
+# Hermeto/cachi2 package manager (images/operator/artifacts.lock.yaml, wired
+# into prefetch-input in .tekton/waf-operator-0-7-*.yaml) fetches the same
+# upstream release tarball install-binaryen.sh would, and the pipeline lands
+# it at /prefetch/output/deps/generic/ with no network needed here.
 #
 # Do not verify the outcome with "strings": the merge leaves the original
 # symbol names elsewhere in the binary, so it reports a false negative. Parse
 # the import section instead.
+#
+# BINARYEN_VERSION below must match the version pinned in
+# coraza-kubernetes-operator/hack/install-binaryen.sh and in
+# artifacts.lock.yaml - a local build (which falls back to that script) and
+# the Konflux build must use the same Binaryen release, or the merged module
+# could differ between them.
+ARG BINARYEN_VERSION=123
+
+COPY coraza-kubernetes-operator/hack/wasi-stub.wat /tmp/wasi-stub.wat
+COPY coraza-kubernetes-operator/hack/install-binaryen.sh /tmp/install-binaryen.sh
+
+# Prefer the prefetched tarball (the Konflux hermetic build, network
+# isolated, always has it). Fall back to install-binaryen.sh, which fetches
+# Binaryen over the network itself, for a local `make images` build - which
+# has real network access and no prefetch step - so local builds keep
+# working for a developer who has never run the Konflux pipeline.
+RUN set -eu; \
+    arch="$(uname -m)-linux"; \
+    prefetched="/prefetch/output/deps/generic/binaryen-version_${BINARYEN_VERSION}-${arch}.tar.gz"; \
+    if [ -f "$prefetched" ]; then \
+      bin_dir="$(mktemp -d)"; \
+      tar -xzf "$prefetched" -C "$bin_dir" --strip-components=1; \
+      bin="$bin_dir/bin"; \
+    else \
+      bin="$(BINARYEN_VERSION="$BINARYEN_VERSION" /tmp/install-binaryen.sh)"; \
+    fi; \
+    module="target/${TARGET}/release/envoy_coraza.wasm"; \
+    "$bin/wasm-as" /tmp/wasi-stub.wat -o /tmp/wasi-stub.wasm; \
+    "$bin/wasm-merge" /tmp/wasi-stub.wasm wasi_snapshot_preview1 "$module" envoy-coraza \
+      -o /tmp/envoy_coraza.merged.wasm --rename-export-conflicts --all-features; \
+    mv /tmp/envoy_coraza.merged.wasm "$module"
 
 # Stage the module next to the metadata the operator's bundle manifest
 # records, so the Go stage needs nothing from the coraza-rs tree but /out.
