@@ -53,13 +53,13 @@ arches:
     name: glibc-devel
     evr: 2.34-290.el9_9
     sourcerpm: glibc-2.34-290.el9_9.src.rpm
-  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/aarch64/appstream/os/Packages/k/kernel-headers-5.14.0-741.29.1.el9_9.aarch64.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/aarch64/appstream/os/Packages/k/kernel-headers-5.14.0-741.32.1.el9_9.aarch64.rpm
     repoid: ubi-9-for-aarch64-appstream-rpms
-    size: 2772809
-    checksum: sha256:fe49533ce3b10ba3d0acd54b66c7fdb3d36b3ed0de3686d4dc64eb58f8a9b55f
+    size: 2785969
+    checksum: sha256:08bcf31523965ef6a668d3201a98c9df46628581df11966866248e584576ed80
     name: kernel-headers
-    evr: 5.14.0-741.29.1.el9_9
-    sourcerpm: kernel-5.14.0-741.29.1.el9_9.src.rpm
+    evr: 5.14.0-741.32.1.el9_9
+    sourcerpm: kernel-5.14.0-741.32.1.el9_9.src.rpm
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/aarch64/appstream/os/Packages/l/libasan-11.5.0-17.el9_9.aarch64.rpm
     repoid: ubi-9-for-aarch64-appstream-rpms
     size: 411765
@@ -1094,6 +1094,13 @@ arches:
     name: glibc-headers
     evr: 2.34-290.el9_9
     sourcerpm: glibc-2.34-290.el9_9.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/appstream/os/Packages/k/kernel-headers-5.14.0-741.32.1.el9_9.x86_64.rpm
+    repoid: ubi-9-for-x86_64-appstream-rpms
+    size: 2825229
+    checksum: sha256:9fe787c903af1e8ecb932c1cff67c16c786b53fcb7618164935e927f73aa651d
+    name: kernel-headers
+    evr: 5.14.0-741.32.1.el9_9
+    sourcerpm: kernel-5.14.0-741.32.1.el9_9.src.rpm
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/appstream/os/Packages/l/libmpc-1.2.1-4.el9.x86_64.rpm
     repoid: ubi-9-for-x86_64-appstream-rpms
     size: 66075
@@ -1710,13 +1717,6 @@ arches:
     name: pkgconf-pkg-config
     evr: 1.7.3-10.el9
     sourcerpm: pkgconf-1.7.3-10.el9.src.rpm
-  - url: https://cdn.redhat.com/content/dist/rhel9/9/x86_64/appstream/os/Packages/k/kernel-headers-5.14.0-741.31.1.el9_9.x86_64.rpm
-    repoid: rhel-9-for-x86_64-appstream-rpms
-    size: 2822621
-    checksum: sha256:87810214a8678a32443423225aa83b8b891e3f16258b6539f42cd4effed3c50c
-    name: kernel-headers
-    evr: 5.14.0-741.31.1.el9_9
-    sourcerpm: kernel-5.14.0-741.31.1.el9_9.src.rpm
   - url: https://cdn.redhat.com/content/dist/rhel9/9/x86_64/appstream/os/Packages/r/rust-std-static-wasm32-wasip1-1.97.1-4.el9_9.noarch.rpm
     repoid: rhel-9-for-x86_64-appstream-rpms
     size: 32287143
