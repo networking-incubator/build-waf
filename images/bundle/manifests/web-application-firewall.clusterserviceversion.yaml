@@ -245,7 +245,6 @@ spec:
             - apiGroups:
                 - gateway.networking.k8s.io
               resources:
-                - gatewayclasses
                 - gateways
               verbs:
                 - get
@@ -255,18 +254,6 @@ spec:
                 - networking.istio.io
               resources:
                 - envoyfilters
-              verbs:
-                - create
-                - delete
-                - get
-                - list
-                - patch
-                - update
-                - watch
-            - apiGroups:
-                - telemetry.istio.io
-              resources:
-                - telemetries
               verbs:
                 - create
                 - delete
@@ -346,6 +333,7 @@ spec:
                     args:
                       - --leader-elect=true
                       - --health-probe-bind-address=:8081
+                      - --crd-check-interval=10s
                       - --metrics-bind-address=:8443
                       - --envoy-cluster-name=outbound|80||coraza-kubernetes-operator.coraza-system.svc.cluster.local
                       - --istio-revision=openshift-gateway

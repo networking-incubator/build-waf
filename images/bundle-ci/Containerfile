@@ -3,15 +3,16 @@
 # Build context must be the repository root, not this directory.
 #
 # This is NOT a release artifact. It is images/bundle/ with one difference:
-# the CSV's operator pullspec points at the build registry
-# (quay.io/redhat-user-workloads) instead of registry.redhat.io, so QE can
+# the CSV's operator pullspec points at the build registry, through the
+# RBAC image proxy (image-rbac-proxy.apps.kflux-prd-rh02...) instead of
+# registry.redhat.io, so QE can pull it with cluster RBAC credentials and
 # install and test the full operator+bundle chain before the operator image
 # has actually been released. It must never be targeted by a ReleasePlan.
 #
 # Keep this file and images/bundle-ci/{manifests,metadata,tests} in step with
 # images/bundle/ - regenerate both with hack/generate-bundle.sh, passing
-# --out-dir images/bundle-ci and the build-registry --operator-image. The
-# only expected diff between the two generated CSVs is the operator pullspec.
+# --out-dir images/bundle-ci and the proxied --operator-image. The only
+# expected diff between the two generated CSVs is the operator pullspec.
 #
 # This Component MUST be built single-arch: build-image-index: "false".
 # A bundle must be a single OCI image manifest, never an image index.
