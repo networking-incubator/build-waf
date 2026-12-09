@@ -122,7 +122,7 @@ metadata:
       ]
     capabilities: Basic Install
     categories: Security
-    containerImage: quay.io/redhat-user-workloads/waf-tenant/waf-0-7/waf-operator@sha256:3971d20305964e367b31598b53ea5c5401722634ce61848d7b2a5d2423868c4b
+    containerImage: image-rbac-proxy.apps.kflux-prd-rh02.0fk9.p1.openshiftapps.com/redhat-user-workloads/waf-tenant/waf-0-7/waf-operator@sha256:3971d20305964e367b31598b53ea5c5401722634ce61848d7b2a5d2423868c4b
     repository: https://github.com/networking-incubator/coraza-kubernetes-operator
     support: Red Hat
     operators.openshift.io/valid-subscription: '["Red Hat Web Application Firewall"]'
@@ -245,7 +245,6 @@ spec:
             - apiGroups:
                 - gateway.networking.k8s.io
               resources:
-                - gatewayclasses
                 - gateways
               verbs:
                 - get
@@ -255,18 +254,6 @@ spec:
                 - networking.istio.io
               resources:
                 - envoyfilters
-              verbs:
-                - create
-                - delete
-                - get
-                - list
-                - patch
-                - update
-                - watch
-            - apiGroups:
-                - telemetry.istio.io
-              resources:
-                - telemetries
               verbs:
                 - create
                 - delete
@@ -339,13 +326,14 @@ spec:
                 enableServiceLinks: false
                 containers:
                   - name: manager
-                    image: quay.io/redhat-user-workloads/waf-tenant/waf-0-7/waf-operator@sha256:3971d20305964e367b31598b53ea5c5401722634ce61848d7b2a5d2423868c4b
+                    image: image-rbac-proxy.apps.kflux-prd-rh02.0fk9.p1.openshiftapps.com/redhat-user-workloads/waf-tenant/waf-0-7/waf-operator@sha256:3971d20305964e367b31598b53ea5c5401722634ce61848d7b2a5d2423868c4b
                     imagePullPolicy: IfNotPresent
                     command:
                       - /manager
                     args:
                       - --leader-elect=true
                       - --health-probe-bind-address=:8081
+                      - --crd-check-interval=10s
                       - --metrics-bind-address=:8443
                       - --envoy-cluster-name=outbound|80||coraza-kubernetes-operator.coraza-system.svc.cluster.local
                       - --istio-revision=openshift-gateway
@@ -500,4 +488,4 @@ spec:
   minKubeVersion: 1.32.0
   relatedImages:
     - name: waf-operator
-      image: quay.io/redhat-user-workloads/waf-tenant/waf-0-7/waf-operator@sha256:3971d20305964e367b31598b53ea5c5401722634ce61848d7b2a5d2423868c4b
+      image: image-rbac-proxy.apps.kflux-prd-rh02.0fk9.p1.openshiftapps.com/redhat-user-workloads/waf-tenant/waf-0-7/waf-operator@sha256:3971d20305964e367b31598b53ea5c5401722634ce61848d7b2a5d2423868c4b

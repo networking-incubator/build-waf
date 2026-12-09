@@ -1,3 +1,0 @@
-{"schema":"olm.package","name":"web-application-firewall","defaultChannel":"stable-v0.7"}
-{"schema":"olm.channel","name":"stable-v0.7","package":"web-application-firewall","entries":[{"name":"web-application-firewall.v0.7.0"}]}
-{"schema":"olm.bundle","name":"web-application-firewall.v0.7.0","package":"web-application-firewall","image":"quay.io/redhat-user-workloads/waf-tenant/waf-0-7/waf-operator-bundle-ci@sha256:04f0b08b73debe0dc1933559c307f980a0144dccc4acd8f06abede512d80f9d4","properties":[{"type":"olm.package","value":{"packageName":"web-application-firewall","version":"0.7.0"}}]}
