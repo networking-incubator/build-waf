@@ -122,7 +122,7 @@ metadata:
       ]
     capabilities: Basic Install
     categories: Security
-    containerImage: quay.io/redhat-user-workloads/waf-tenant/waf-0-7/waf-operator@sha256:3971d20305964e367b31598b53ea5c5401722634ce61848d7b2a5d2423868c4b
+    containerImage: quay.io/redhat-user-workloads/waf-tenant/waf-0-7/waf-operator@sha256:7a4de0176b408077f57acc8c38fcb7f9908188557f6e246992527d3e4372c8f2
     repository: https://github.com/networking-incubator/coraza-kubernetes-operator
     support: Red Hat
     operators.openshift.io/valid-subscription: '["Red Hat Web Application Firewall"]'
@@ -339,7 +339,7 @@ spec:
                 enableServiceLinks: false
                 containers:
                   - name: manager
-                    image: quay.io/redhat-user-workloads/waf-tenant/waf-0-7/waf-operator@sha256:3971d20305964e367b31598b53ea5c5401722634ce61848d7b2a5d2423868c4b
+                    image: quay.io/redhat-user-workloads/waf-tenant/waf-0-7/waf-operator@sha256:7a4de0176b408077f57acc8c38fcb7f9908188557f6e246992527d3e4372c8f2
                     imagePullPolicy: IfNotPresent
                     command:
                       - /manager
@@ -500,4 +500,4 @@ spec:
   minKubeVersion: 1.32.0
   relatedImages:
     - name: waf-operator
-      image: quay.io/redhat-user-workloads/waf-tenant/waf-0-7/waf-operator@sha256:3971d20305964e367b31598b53ea5c5401722634ce61848d7b2a5d2423868c4b
+      image: quay.io/redhat-user-workloads/waf-tenant/waf-0-7/waf-operator@sha256:7a4de0176b408077f57acc8c38fcb7f9908188557f6e246992527d3e4372c8f2
