@@ -93,6 +93,38 @@ RUN PKGS="rust-toolset rust-std-static-${TARGET} gcc git cmake gcc-c++" \
     && rpm --verify --nogroup --nouser $PKGS \
     && dnf -y clean all
 
+# Detect the CPU quota this build actually has, not the node's.
+#
+# This image is built by Konflux on OpenShift, where a Tekton step's pod only
+# gets a cpuset restricting `nproc` if it has an integer CPU request == limit
+# (Guaranteed QoS with the static CPU Manager policy). Most build steps don't
+# get that; they're throttled via the CFS quota instead, which `nproc` has no
+# visibility into - it reads the scheduling affinity mask, which still covers
+# every CPU on the node. A `-j"$(nproc)"` build then launches far more
+# parallel compiler jobs than the pod can actually run concurrently, and the
+# result isn't a clean failure: enough jobs pile up competing for a tiny CPU
+# quota (and the memory each one holds while starved for CPU) that the build
+# looks hung rather than slow.
+#
+# Written to a file, not an ENV, because `ENV` cannot be assigned a computed
+# shell value - and because the same number is needed again in the `builder`
+# stage below for GOMAXPROCS (Go's runtime.NumCPU() has the identical
+# affinity-mask blind spot), which is a different FROM and shares nothing
+# with this stage except what's explicitly COPY --from'd.
+RUN set -eu; \
+    cpus="$(nproc)"; \
+    if [ -r /sys/fs/cgroup/cpu.max ]; then \
+      read -r quota period < /sys/fs/cgroup/cpu.max; \
+      [ "$quota" = "max" ] || cpus=$(( quota / period )); \
+    elif [ -r /sys/fs/cgroup/cpu/cpu.cfs_quota_us ]; then \
+      quota="$(cat /sys/fs/cgroup/cpu/cpu.cfs_quota_us)"; \
+      period="$(cat /sys/fs/cgroup/cpu/cpu.cfs_period_us)"; \
+      [ "$quota" -le 0 ] 2>/dev/null || cpus=$(( quota / period )); \
+    fi; \
+    [ "$cpus" -ge 1 ] || cpus=1; \
+    echo "$cpus" > /tmp/build-cpus; \
+    echo "detected build CPU quota: $cpus (nproc reports $(nproc))"
+
 # Record the toolchain in the build log. coraza-rs ships a rust-toolchain.toml
 # pinning channel 1.99.1, but that file is a rustup directive and there is no
 # rustup here, so it is inert and cannot pull a different toolchain over the
@@ -175,7 +207,7 @@ COPY coraza-kubernetes-operator/hack/wasi-stub.wat /tmp/wasi-stub.wat
 RUN set -eu; \
     cmake -S /usr/src/binaryen -B /usr/src/binaryen/build \
       -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF -DINSTALL_LIBS=OFF; \
-    cmake --build /usr/src/binaryen/build --target wasm-as wasm-merge -- -j"$(( $(nproc)) /2)"; \
+    cmake --build /usr/src/binaryen/build --target wasm-as wasm-merge -- -j"$(cat /tmp/build-cpus)"; \
     bin="$(dirname "$(find /usr/src/binaryen/build -maxdepth 2 -name wasm-merge -type f)")"; \
     module="target/${TARGET}/release/envoy_coraza.wasm"; \
     "$bin/wasm-as" /tmp/wasi-stub.wat -o /tmp/wasi-stub.wasm; \
@@ -237,6 +269,13 @@ COPY --chown=1001:0 images/operator/go-mod-pin/go.mod go.mod
 # otherwise overwrite it with the fixture again.
 COPY --from=wasm-builder /out/ /tmp/wasm-bundle/
 
+# The CPU quota detected in wasm-builder (see that stage's comment on why
+# `nproc` can't be trusted on an OpenShift/Tekton build pod). A different
+# FROM shares nothing with wasm-builder except what's COPY --from'd, so the
+# value has to cross stages as a file, not an ENV - reused below to set
+# GOMAXPROCS, since Go's default CPU detection has the identical blind spot.
+COPY --from=wasm-builder /tmp/build-cpus /tmp/build-cpus
+
 # The coraza-rs commit this image was built from, recorded in the bundle
 # manifest as git_sha.
 #
@@ -279,7 +318,12 @@ ENV GIT_SHA=${GIT_SHA:-unknown} \
     DIRTY=${DIRTY:-unknown} \
     CORAZA_KUBERNETES_OPERATOR_VERSION=${CORAZA_KUBERNETES_OPERATOR_VERSION:-unknown}
 
-RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH:-amd64} \
+# GOMAXPROCS from the file above, not ENV: `ENV` only expands ${VAR}
+# references, it cannot run a command like `$(nproc)` - and `nproc`/Go's
+# runtime.NumCPU() would be wrong here anyway, same reasoning as the wasm
+# stage's cmake -j.
+RUN GOMAXPROCS="$(cat /tmp/build-cpus)" CGO_ENABLED=0 \
+    GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH:-amd64} \
     go build -a -o manager -tags no_fs_access ./cmd/manager
 
 # ---------------------------------------------------------------------------
