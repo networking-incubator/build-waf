@@ -46,11 +46,12 @@ spec:
     value: "true"
   # Must match the push pipeline. See the comment there.
   #
-  #   gomod   images/operator/go-mod-pin   reads go.mod
-  #   rpm     images/operator              reads rpms.lock.yaml
-  #   cargo   coraza-rs                    reads Cargo.lock
+  #   gomod     images/operator/go-mod-pin   reads go.mod
+  #   rpm       images/operator              reads rpms.lock.yaml
+  #   cargo     coraza-rs                    reads Cargo.lock
+  #   generic   images/operator              reads artifacts.lock.yaml
   - name: prefetch-input
-    value: '[{"type": "gomod", "path": "images/operator/go-mod-pin"}, {"type": "rpm", "path": "images/operator"}, {"type": "cargo", "path": "coraza-rs"}]'
+    value: '[{"type": "gomod", "path": "images/operator/go-mod-pin"}, {"type": "rpm", "path": "images/operator"}, {"type": "cargo", "path": "coraza-rs"}, {"type": "generic", "path": "images/operator"}]'
   - name: build-source-image
     value: "true"
   pipelineRef:
