@@ -27,7 +27,9 @@ the generated CSV, so the rule applies there too.
 **Never modify the submodules.** `coraza-kubernetes-operator/` and
 `coraza-proxy-wasm/` are upstream. Every downstream change belongs in this
 repository. If something seems to need an upstream edit, say so rather than
-making it.
+making it. `binaryen/` is also a submodule, vendored only so
+`images/operator/Containerfile` can build `wasm-as`/`wasm-merge` from source;
+the same rule applies to it even though WAF doesn't ship it.
 
 **Never fork upstream build logic - invoke it.** `hack/generate-bundle.sh`
 calls the upstream bundle generator deliberately, rather than reimplementing

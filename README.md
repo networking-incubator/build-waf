@@ -33,10 +33,18 @@ hack/
   pipelines/                      shared Pipeline definitions, see below
 coraza-kubernetes-operator/     submodule
 coraza-rs/                      submodule
+binaryen/                       submodule, build-time tool only (not product source)
 ```
 
 `images/` versus `tools/` is the "does this get released?" line. Only
 `images/` entries are shipped, and only they carry product labels.
+
+`binaryen/` is not an "upstream project" in the sense of the two above - WAF
+does not ship it. It is vendored as a submodule purely so
+`images/operator/Containerfile` can build `wasm-as`/`wasm-merge` from source
+(see that Containerfile's `wasm-builder` stage) without depending on a
+third-party-built binary or RPM, neither of which exists for Binaryen in UBI
+or RHEL.
 
 Directories are named after the artifact they produce, not after the upstream
 repository they build from. Upstream names belong to the submodules.

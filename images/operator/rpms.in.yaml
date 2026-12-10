@@ -91,3 +91,8 @@ packages:
   - gcc
   # The dependency set includes a git source.
   - git
+  # Binaryen's build system. Public UBI AppStream content - unlike the
+  # packages above, this does not require the entitlement.
+  - cmake
+  # Binaryen is C++17; building it needs the C++ compiler, not just gcc.
+  - gcc-c++

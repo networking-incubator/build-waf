@@ -4,3 +4,6 @@
 [submodule "coraza-rs"]
 	path = coraza-rs
 	url = https://github.com/networking-incubator/coraza-rs
+[submodule "binaryen"]
+	path = binaryen
+	url = https://github.com/WebAssembly/binaryen

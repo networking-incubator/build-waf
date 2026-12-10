@@ -12,6 +12,12 @@
 # cargo recreates it inside the builder stage.
 coraza-rs/target/
 
+# Binaryen's own CMake build output, if a developer has configured/built it
+# locally outside the container (the wasm-builder stage runs its own build in
+# a workdir inside the image instead of reusing this). Not gitignored by the
+# binaryen submodule by default, so exclude it here the same way as above.
+binaryen/build/
+
 .idea/
 .vscode/
 *.swp

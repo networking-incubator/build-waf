@@ -72,7 +72,10 @@ ARG TARGET=wasm32-wasip1
 # Package set is deliberately small: envoy-coraza pulls in no protobuf and no
 # OpenSSL. gcc remains because cargo needs a host linker driver for build
 # scripts, and git because the dependency set includes a git source (see the
-# fetch note below).
+# fetch note below). cmake and gcc-c++ are for building wasm-as/wasm-merge
+# from the binaryen/ submodule below - Binaryen has no RPM in UBI or RHEL, so
+# the only way to get those tools without pulling a third-party-built binary
+# is to compile them here with the public UBI toolchain.
 #
 # This list is resolved into images/operator/rpms.lock.yaml, which the
 # pipeline prefetches so this step can run with no network. Change the list
@@ -85,7 +88,7 @@ ARG TARGET=wasm32-wasip1
 #
 # rpm --verify after install catches a package that unpacked incorrectly
 # before the failure can surface as a confusing compiler error.
-RUN PKGS="rust-toolset rust-std-static-${TARGET} gcc git" \
+RUN PKGS="rust-toolset rust-std-static-${TARGET} gcc git cmake gcc-c++" \
     && dnf install --nodocs --nobest --assumeyes $PKGS \
     && rpm --verify --nogroup --nouser $PKGS \
     && dnf -y clean all
@@ -143,32 +146,42 @@ RUN if [ -n "${CARGO_FEATURES}" ]; then \
       cargo build --locked --release --target "${TARGET}" -p envoy-coraza; \
     fi
 
-# TODO(decide before release): WASI import stubs.
+# WASI import stubs.
 #
 # Rust std for wasm32-wasip1 unconditionally imports a handful of filesystem
 # functions (fd_filestat_get, fd_readdir, path_create_directory,
 # path_filestat_get, path_unlink_file) because std::fs is reachable in the
 # binary, whether or not any code path calls it. Envoy releases before 1.40
 # implement only part of WASI Preview 1 and refuse to instantiate a module
-# with imports they do not recognise, so the module will not load on, for
-# example, the Envoy 1.39 shipped with Istio 1.31.
+# with imports they do not recognise, so the module will not load - confirmed
+# by a failed load on OpenShift's Envoy build. The same fix belongs in
+# images/coraza-wasm/Containerfile once that stage exists.
 #
 # Upstream solves this by linking the ENOSYS stubs in
-# envoy-coraza/wasi-stub.wat over the compiled module with Binaryen's wasm-as
-# and wasm-merge. That step is omitted here because Binaryen has no RPM in UBI
-# or RHEL, so adding it would mean a checksum-pinned upstream tarball and
-# would break this stage's "distro packages only" property. It is omitted in
-# images/coraza-wasm/Containerfile for the same reason; resolve both together.
-#
-# Resolve one of:
-#   - confirm the target Envoy is 1.40 or newer, in which case the stubs are
-#     unnecessary and this note can be deleted; or
-#   - add Binaryen as a prefetched, checksum-pinned artifact and perform the
-#     merge here.
+# coraza-kubernetes-operator/hack/wasi-stub.wat over the compiled module with
+# Binaryen's wasm-as and wasm-merge. Binaryen has no RPM in UBI or RHEL, so
+# those two tools are built from source here, from the binaryen/ submodule
+# (pinned at the same version_123 release coraza-kubernetes-operator's own
+# install-binaryen.sh uses) - not fetched as a prebuilt binary or via any
+# package-manager prefetch. BUILD_TESTS=OFF skips the GTest subdirectory
+# entirely, so Binaryen's own gtest submodule is never needed.
 #
 # Do not verify the outcome with "strings": the merge leaves the original
 # symbol names elsewhere in the binary, so it reports a false negative. Parse
 # the import section instead.
+COPY binaryen/ /usr/src/binaryen/
+COPY coraza-kubernetes-operator/hack/wasi-stub.wat /tmp/wasi-stub.wat
+
+RUN set -eu; \
+    cmake -S /usr/src/binaryen -B /usr/src/binaryen/build \
+      -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF -DINSTALL_LIBS=OFF; \
+    cmake --build /usr/src/binaryen/build --target wasm-as wasm-merge -- -j"$(nproc)"; \
+    bin="$(dirname "$(find /usr/src/binaryen/build -maxdepth 2 -name wasm-merge -type f)")"; \
+    module="target/${TARGET}/release/envoy_coraza.wasm"; \
+    "$bin/wasm-as" /tmp/wasi-stub.wat -o /tmp/wasi-stub.wasm; \
+    "$bin/wasm-merge" /tmp/wasi-stub.wasm wasi_snapshot_preview1 "$module" envoy-coraza \
+      -o /tmp/envoy_coraza.merged.wasm --rename-export-conflicts --all-features; \
+    mv /tmp/envoy_coraza.merged.wasm "$module"
 
 # Stage the module next to the metadata the operator's bundle manifest
 # records, so the Go stage needs nothing from the coraza-rs tree but /out.
