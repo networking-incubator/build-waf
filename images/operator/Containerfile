@@ -175,7 +175,7 @@ COPY coraza-kubernetes-operator/hack/wasi-stub.wat /tmp/wasi-stub.wat
 RUN set -eu; \
     cmake -S /usr/src/binaryen -B /usr/src/binaryen/build \
       -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF -DINSTALL_LIBS=OFF; \
-    cmake --build /usr/src/binaryen/build --target wasm-as wasm-merge -- -j"$(nproc)"; \
+    cmake --build /usr/src/binaryen/build --target wasm-as wasm-merge -- -j"$(( $(nproc)) /2)"; \
     bin="$(dirname "$(find /usr/src/binaryen/build -maxdepth 2 -name wasm-merge -type f)")"; \
     module="target/${TARGET}/release/envoy_coraza.wasm"; \
     "$bin/wasm-as" /tmp/wasi-stub.wat -o /tmp/wasi-stub.wasm; \
