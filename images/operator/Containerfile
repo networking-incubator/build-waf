@@ -172,7 +172,14 @@ ARG CARGO_FEATURES=
 # Consequence: cargo must be left free to read that injected config. Adding
 # --offline or --frozen, or copying a .cargo/config.toml of our own over it,
 # would break the hermetic build.
-RUN if [ -n "${CARGO_FEATURES}" ]; then \
+#
+# CARGO_BUILD_JOBS from the CPU quota detected above, not cargo's own
+# default: cargo's job count defaults to std::thread::available_parallelism,
+# which has the identical scheduling-affinity blind spot as `nproc` and
+# Go's runtime.NumCPU() - see the detection step's comment.
+RUN set -eu; \
+    export CARGO_BUILD_JOBS="$(cat /tmp/build-cpus)"; \
+    if [ -n "${CARGO_FEATURES}" ]; then \
       cargo build --locked --release --target "${TARGET}" -p envoy-coraza --features "${CARGO_FEATURES}"; \
     else \
       cargo build --locked --release --target "${TARGET}" -p envoy-coraza; \
