@@ -58,6 +58,38 @@ spec:
   # ConfigMap, ServiceAccount) would.
   displayName: Web Application Firewall
 
+  # The upstream template's description is the chart's own generic text. The
+  # first paragraph here must stay the same text as the "description"/
+  # "io.k8s.description" labels in images/operator/Containerfile - spelled
+  # out again rather than shared, for the same reason those two labels are:
+  # keep it in sync by hand when editing either. The Features/Requirements
+  # sections below are CSV-specific and have no Containerfile counterpart.
+  description: |-
+    Operator that manages Coraza Web Application Firewall enforcement for
+    Gateway API traffic, by configuring Istio WasmPlugin resources from
+    RuleSet and Engine custom resources.
+
+    ### Features
+    - Declarative WAF configuration via Kubernetes custom resources
+    - Support for OWASP CoreRuleSet
+
+    ### Requirements
+    - OpenShift 5.0+
+    - A Gateway API implementation (currently only OpenShift Service Mesh and Istio are supported)
+
+  # Not emitted by the upstream generator, which only declares our own owned
+  # CRD. The manager hard-blocks startup waiting for this CRD to exist on the
+  # cluster (it is a mesh-provided API, not one we own), so declare it as a
+  # required API. This makes OLM surface the missing dependency at
+  # Subscription time instead of only in a runtime log loop, and lets OLM
+  # auto-resolve it against any already-installed provider without us
+  # pinning a specific mesh operator package.
+  customresourcedefinitions:
+    required:
+      - name: envoyfilters.networking.istio.io
+        version: v1alpha3
+        kind: EnvoyFilter
+
   # Not emitted by the upstream generator. Required for disconnected installs
   # and checked at release time. Every image the operator needs at runtime must be
   # listed here, digest-pinned.

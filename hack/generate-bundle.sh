@@ -125,6 +125,14 @@ yq eval-all 'select(fi==0) * select(fi==1)' \
     "${CSV}" "${WORK_DIR}/overlay.yaml" > "${CSV}.merged"
 mv "${CSV}.merged" "${CSV}"
 
+# The merge operator keeps the upstream node's scalar style when overriding
+# its value, so overriding spec.description (single-quoted upstream) with the
+# overlay's literal block scalar gets flattened back into single-quoted style
+# - YAML then has to represent every embedded newline as a blank line, so a
+# multi-paragraph description comes out full of gratuitous blank lines.
+# Force the style explicitly, once, after the merge.
+yq -i '.spec.description style="literal"' "${CSV}"
+
 # Carry the chart's namespaced Role into spec.install.spec.permissions.
 #
 # WORKAROUND for an upstream generator bug: hack/generate_bundle.py extracts
