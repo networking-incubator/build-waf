@@ -122,7 +122,7 @@ metadata:
       ]
     capabilities: Basic Install
     categories: Security
-    containerImage: image-rbac-proxy.apps.kflux-prd-rh02.0fk9.p1.openshiftapps.com/redhat-user-workloads/waf-tenant/waf-0-7/waf-operator@sha256:e9b902cbee168108fc97d702d3230e3d161ef743a75ee78700625694e5baf3de
+    containerImage: image-rbac-proxy.apps.kflux-prd-rh02.0fk9.p1.openshiftapps.com/redhat-user-workloads/waf-tenant/waf-0-7/waf-operator@sha256:a56d072410520bc59849ad9aa60c3e3294da36d87d3836ab1bf59154dc395804
     repository: https://github.com/networking-incubator/coraza-kubernetes-operator
     support: Red Hat
     operators.openshift.io/valid-subscription: '["Red Hat Web Application Firewall"]'
@@ -326,7 +326,7 @@ spec:
                 enableServiceLinks: false
                 containers:
                   - name: manager
-                    image: image-rbac-proxy.apps.kflux-prd-rh02.0fk9.p1.openshiftapps.com/redhat-user-workloads/waf-tenant/waf-0-7/waf-operator@sha256:e9b902cbee168108fc97d702d3230e3d161ef743a75ee78700625694e5baf3de
+                    image: image-rbac-proxy.apps.kflux-prd-rh02.0fk9.p1.openshiftapps.com/redhat-user-workloads/waf-tenant/waf-0-7/waf-operator@sha256:a56d072410520bc59849ad9aa60c3e3294da36d87d3836ab1bf59154dc395804
                     imagePullPolicy: IfNotPresent
                     command:
                       - /manager
@@ -488,4 +488,4 @@ spec:
   minKubeVersion: 1.32.0
   relatedImages:
     - name: waf-operator
-      image: image-rbac-proxy.apps.kflux-prd-rh02.0fk9.p1.openshiftapps.com/redhat-user-workloads/waf-tenant/waf-0-7/waf-operator@sha256:e9b902cbee168108fc97d702d3230e3d161ef743a75ee78700625694e5baf3de
+      image: image-rbac-proxy.apps.kflux-prd-rh02.0fk9.p1.openshiftapps.com/redhat-user-workloads/waf-tenant/waf-0-7/waf-operator@sha256:a56d072410520bc59849ad9aa60c3e3294da36d87d3836ab1bf59154dc395804
