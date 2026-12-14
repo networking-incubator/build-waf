@@ -106,6 +106,16 @@ RUN PKGS="rust-toolset rust-std-static-${TARGET} gcc git cmake gcc-c++" \
 # quota (and the memory each one holds while starved for CPU) that the build
 # looks hung rather than slow.
 #
+# A CFS quota being unset (cpu.max == "max") is not the same as "safe to use
+# every core nproc reports". Seen in practice: a step with no CPU quota at
+# all, where nproc correctly reported 32, still froze - not from CPU
+# starvation this time, but from 32 concurrent Binaryen compile jobs
+# exhausting the pod's memory limit, which has nothing to do with the CPU
+# quota check above. So this also caps by the memory limit (assuming a
+# conservative ~1.5GiB per parallel C++ compile job) and by a flat ceiling,
+# as defense in depth against both failure modes, not just the one already
+# seen once.
+#
 # Written to a file, not an ENV, because `ENV` cannot be assigned a computed
 # shell value - and because the same number is needed again in the `builder`
 # stage below for GOMAXPROCS (Go's runtime.NumCPU() has the identical
@@ -122,8 +132,23 @@ RUN set -eu; \
       [ "$quota" -le 0 ] 2>/dev/null || cpus=$(( quota / period )); \
     fi; \
     [ "$cpus" -ge 1 ] || cpus=1; \
+    mem_bytes=""; \
+    if [ -r /sys/fs/cgroup/memory.max ]; then \
+      mem_bytes="$(cat /sys/fs/cgroup/memory.max)"; \
+      [ "$mem_bytes" != "max" ] || mem_bytes=""; \
+    elif [ -r /sys/fs/cgroup/memory/memory.limit_in_bytes ]; then \
+      mem_bytes="$(cat /sys/fs/cgroup/memory/memory.limit_in_bytes)"; \
+      [ "$mem_bytes" -lt 1099511627776 ] 2>/dev/null || mem_bytes=""; \
+    fi; \
+    if [ -n "$mem_bytes" ]; then \
+      mem_cap=$(( mem_bytes / (1536 * 1024 * 1024) )); \
+      [ "$mem_cap" -ge 1 ] || mem_cap=1; \
+      [ "$cpus" -le "$mem_cap" ] || cpus="$mem_cap"; \
+    fi; \
+    [ "$cpus" -le 4 ] || cpus=4; \
+    [ "$cpus" -ge 1 ] || cpus=1; \
     echo "$cpus" > /tmp/build-cpus; \
-    echo "detected build CPU quota: $cpus (nproc reports $(nproc))"
+    echo "detected build CPU quota: $cpus (nproc reports $(nproc), memory limit ${mem_bytes:-unset})"
 
 # Record the toolchain in the build log. coraza-rs ships a rust-toolchain.toml
 # pinning channel 1.99.1, but that file is a rustup directive and there is no
