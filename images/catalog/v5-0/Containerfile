@@ -12,11 +12,7 @@
 # ---------------------------------------------------------------------------
 # Base image and version
 # ---------------------------------------------------------------------------
-ARG CATALOG_VERSION=v5.0
-ARG BASE_IMAGE=registry.redhat.io/openshift5/ose-operator-registry-rhel9:${CATALOG_VERSION}
-
-FROM ${BASE_IMAGE}
-
+FROM registry.redhat.io/openshift5/ose-operator-registry-rhel9:v5.0
 # ---------------------------------------------------------------------------
 # Red Hat product labels
 # ---------------------------------------------------------------------------
@@ -29,7 +25,7 @@ FROM ${BASE_IMAGE}
 ARG CATALOG_VERSION=v5.0
 ARG WAF_CPE="cpe:/a:redhat:web_application_firewall:0.7::el9"
 # TODO(blocked on product): the customer-facing product URL.
-ARG WAF_URL=""
+ARG WAF_URL="https://networking-incubator.github.io/coraza-kubernetes-operator/latest/tutorials/getting-started-openshift/"
 ARG WAF_CATALOG_VERSION="0.7.0"
 ARG WAF_CATALOG_RELEASE="1"
 
