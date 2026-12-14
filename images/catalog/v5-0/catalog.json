@@ -1,3 +1,191 @@
-{"schema":"olm.package","name":"web-application-firewall","defaultChannel":"stable-v0.7"}
-{"schema":"olm.channel","name":"stable-v0.7","package":"web-application-firewall","entries":[{"name":"web-application-firewall.v0.7.0"}]}
-{"schema":"olm.bundle","name":"web-application-firewall.v0.7.0","package":"web-application-firewall","image":"registry.redhat.io/waf-tech-preview/waf-operator-bundle@sha256:4fff6c6a81996435cca5e64a43ce2600c71b6cbe259af706bcd472fca07c9429","properties":[{"type":"olm.package","value":{"packageName":"web-application-firewall","version":"0.7.0"}}]}
+{
+    "schema": "olm.bundle",
+    "name": "web-application-firewall.v0.7.0",
+    "package": "web-application-firewall",
+    "image": "registry.redhat.io/waf-1/waf-operator-bundle@sha256:4fff6c6a81996435cca5e64a43ce2600c71b6cbe259af706bcd472fca07c9429",
+    "properties": [
+        {
+            "type": "olm.gvk",
+            "value": {
+                "group": "waf.k8s.coraza.io",
+                "kind": "Engine",
+                "version": "v1alpha1"
+            }
+        },
+        {
+            "type": "olm.gvk",
+            "value": {
+                "group": "waf.k8s.coraza.io",
+                "kind": "RuleData",
+                "version": "v1alpha1"
+            }
+        },
+        {
+            "type": "olm.gvk",
+            "value": {
+                "group": "waf.k8s.coraza.io",
+                "kind": "RuleSet",
+                "version": "v1alpha1"
+            }
+        },
+        {
+            "type": "olm.gvk",
+            "value": {
+                "group": "waf.k8s.coraza.io",
+                "kind": "RuleSource",
+                "version": "v1alpha1"
+            }
+        },
+        {
+            "type": "olm.gvk.required",
+            "value": {
+                "group": "networking.istio.io",
+                "kind": "EnvoyFilter",
+                "version": "v1alpha3"
+            }
+        },
+        {
+            "type": "olm.package",
+            "value": {
+                "packageName": "web-application-firewall",
+                "version": "0.7.0"
+            }
+        },
+        {
+            "type": "olm.csv.metadata",
+            "value": {
+                "annotations": {
+                    "alm-examples": "[\n  {\n    \"apiVersion\": \"waf.k8s.coraza.io/v1alpha1\",\n    \"kind\": \"RuleSet\",\n    \"metadata\": {\n      \"name\": \"default-ruleset\"\n    },\n    \"spec\": {\n      \"sources\": [\n        {\n          \"name\": \"base-rules\"\n        },\n        {\n          \"name\": \"sqli-rules\"\n        },\n        {\n          \"name\": \"xss-rules\"\n        },\n        {\n          \"name\": \"no-evil-monkeys\"\n        },\n        {\n          \"name\": \"no-evil-data\"\n        }\n      ],\n      \"data\": [\n        {\n          \"name\": \"datafile\"\n        }\n      ]\n    }\n  },\n  {\n    \"apiVersion\": \"waf.k8s.coraza.io/v1alpha1\",\n    \"kind\": \"Engine\",\n    \"metadata\": {\n      \"name\": \"coraza\"\n    },\n    \"spec\": {\n      \"ruleSet\": {\n        \"name\": \"default-ruleset\"\n      },\n      \"target\": {\n        \"type\": \"Gateway\",\n        \"name\": \"coraza-gateway\",\n        \"provider\": \"Istio\"\n      },\n      \"failurePolicy\": \"fail\",\n      \"driver\": {\n        \"type\": \"wasm\",\n        \"wasm\": {}\n      }\n    }\n  },\n  {\n    \"apiVersion\": \"waf.k8s.coraza.io/v1alpha1\",\n    \"kind\": \"RuleSource\",\n    \"metadata\": {\n      \"name\": \"base-rules\"\n    },\n    \"spec\": {\n      \"rules\": \"SecRuleEngine On\\n# Make the sample's \\\"block\\\" rules deny instead of falling back to pass.\\nSecDefaultAction \\\"phase:2,deny,status:403,log\\\"\\nSecRequestBodyAccess On\\nSecRequestBodyLimit 13107200\\nSecResponseBodyAccess Off\\nSecAuditLogFormat JSON\\nSecAuditEngine RelevantOnly\\nSecRule REQUEST_HEADERS:Content-Type \\\"@rx ^application/json(?:\\\\s*;|$)\\\" \\\\\\n  \\\"id:900,phase:1,t:none,t:lowercase,pass,nolog,ctl:requestBodyProcessor=JSON\\\"\\nSecRule REQUEST_HEADERS:Content-Type \\\"^application/[a-z0-9.-]+\\\\+json\\\" \\\\\\n  \\\"id:901,phase:1,t:none,t:lowercase,pass,nolog,ctl:requestBodyProcessor=JSON\\\"\\nSecRule ARGUMENTS_LIMIT_REACHED \\\"@eq 1\\\" \\\\\\n  \\\"id:902,phase:2,deny,status:403,log,msg:'Request argument limit exceeded'\\\"\\n\"\n    }\n  },\n  {\n    \"apiVersion\": \"waf.k8s.coraza.io/v1alpha1\",\n    \"kind\": \"RuleData\",\n    \"metadata\": {\n      \"name\": \"datafile\"\n    },\n    \"spec\": {\n      \"files\": {\n        \"some.data\": \"evildata\\nanotherevildata\\n\"\n      }\n    }\n  },\n  {\n    \"apiVersion\": \"waf.k8s.coraza.io/v1alpha1\",\n    \"kind\": \"RuleSource\",\n    \"metadata\": {\n      \"name\": \"no-evil-data\"\n    },\n    \"spec\": {\n      \"rules\": \"SecRule ARGS|REQUEST_URI|REQUEST_HEADERS \\\"@pmFromFile some.data\\\" \\\\\\n  \\\"id:3002,\\\\\\n  phase:2,\\\\\\n  deny,\\\\\\n  status:403,\\\\\\n  t:none,t:urlDecodeUni,\\\\\\n  msg:'Evil Monkey Detected',\\\\\\n  logdata:'Matched Data: %{MATCHED_VAR} found within %{MATCHED_VAR_NAME}',\\\\\\n  tag:'application-multi',\\\\\\n  tag:'language-multi',\\\\\\n  tag:'platform-multi',\\\\\\n  tag:'monkey-attack',\\\\\\n  severity:'CRITICAL'\\\"\\n\"\n    }\n  },\n  {\n    \"apiVersion\": \"waf.k8s.coraza.io/v1alpha1\",\n    \"kind\": \"RuleSource\",\n    \"metadata\": {\n      \"name\": \"no-evil-monkeys\"\n    },\n    \"spec\": {\n      \"rules\": \"SecRule ARGS|REQUEST_URI|REQUEST_HEADERS \\\"@contains evilmonkey\\\" \\\\\\n  \\\"id:3001,\\\\\\n  phase:2,\\\\\\n  deny,\\\\\\n  status:403,\\\\\\n  t:none,t:urlDecodeUni,\\\\\\n  msg:'Evil Monkey Detected',\\\\\\n  logdata:'Matched Data: %{MATCHED_VAR} found within %{MATCHED_VAR_NAME}',\\\\\\n  tag:'application-multi',\\\\\\n  tag:'language-multi',\\\\\\n  tag:'platform-multi',\\\\\\n  tag:'monkey-attack',\\\\\\n  severity:'CRITICAL'\\\"\\n\"\n    }\n  },\n  {\n    \"apiVersion\": \"waf.k8s.coraza.io/v1alpha1\",\n    \"kind\": \"RuleSource\",\n    \"metadata\": {\n      \"name\": \"sqli-rules\"\n    },\n    \"spec\": {\n      \"rules\": \"SecRule ARGS \\\"@rx (?i:(\\\\b(select|union|insert|update|delete|drop|create|alter|exec|execute)\\\\b.*\\\\b(from|into|where|table|database|procedure)\\\\b)|(\\\\b(or|and)\\\\b\\\\s*['\\\\\\\"]?\\\\d+['\\\\\\\"]?\\\\s*=\\\\s*['\\\\\\\"]?\\\\d+)|('.*or.*'.*=.*'))\\\" \\\\\\n  \\\"id:1001,\\\\\\n  phase:2,\\\\\\n  block,\\\\\\n  t:none,t:urlDecodeUni,\\\\\\n  msg:'SQL Injection Attack Detected',\\\\\\n  logdata:'Matched Data: %{MATCHED_VAR} found within %{MATCHED_VAR_NAME}',\\\\\\n  tag:'application-multi',\\\\\\n  tag:'language-multi',\\\\\\n  tag:'platform-multi',\\\\\\n  tag:'attack-sqli',\\\\\\n  severity:'CRITICAL'\\\"\\n\"\n    }\n  },\n  {\n    \"apiVersion\": \"waf.k8s.coraza.io/v1alpha1\",\n    \"kind\": \"RuleSource\",\n    \"metadata\": {\n      \"name\": \"xss-rules\"\n    },\n    \"spec\": {\n      \"rules\": \"SecRule ARGS \\\"@rx (?i:<script[^>]*>.*?</script>|javascript:|onerror\\\\s*=|onload\\\\s*=|<iframe)\\\" \\\\\\n  \\\"id:2001,\\\\\\n  phase:2,\\\\\\n  block,\\\\\\n  t:none,t:urlDecodeUni,t:htmlEntityDecode,\\\\\\n  msg:'XSS Attack Detected',\\\\\\n  logdata:'Matched Data: %{MATCHED_VAR} found within %{MATCHED_VAR_NAME}',\\\\\\n  tag:'application-multi',\\\\\\n  tag:'language-multi',\\\\\\n  tag:'platform-multi',\\\\\\n  tag:'attack-xss',\\\\\\n  severity:'CRITICAL'\\\"\\n\"\n    }\n  }\n]\n",
+                    "capabilities": "Basic Install",
+                    "categories": "Security",
+                    "containerImage": "registry.redhat.io/waf-1/waf-rhel9-operator@sha256:af674ea1095387aed8aecaadd36212091e045d0e7bfdd1f82908f2547d74c68c",
+                    "features.operators.openshift.io/cnf": "false",
+                    "features.operators.openshift.io/cni": "false",
+                    "features.operators.openshift.io/csi": "false",
+                    "features.operators.openshift.io/disconnected": "true",
+                    "features.operators.openshift.io/fips-compliant": "false",
+                    "features.operators.openshift.io/proxy-aware": "false",
+                    "features.operators.openshift.io/tls-profiles": "false",
+                    "features.operators.openshift.io/token-auth-aws": "false",
+                    "features.operators.openshift.io/token-auth-azure": "false",
+                    "features.operators.openshift.io/token-auth-gcp": "false",
+                    "operators.openshift.io/valid-subscription": "[\"Red Hat Web Application Firewall\"]",
+                    "repository": "https://github.com/networking-incubator/coraza-kubernetes-operator",
+                    "support": "Red Hat"
+                },
+                "apiServiceDefinitions": {},
+                "crdDescriptions": {
+                    "owned": [
+                        {
+                            "name": "engines.waf.k8s.coraza.io",
+                            "version": "v1alpha1",
+                            "kind": "Engine",
+                            "displayName": "Engine",
+                            "description": "Engine configures a Coraza WAF instance attached to a Gateway."
+                        },
+                        {
+                            "name": "rulesets.waf.k8s.coraza.io",
+                            "version": "v1alpha1",
+                            "kind": "RuleSet",
+                            "displayName": "RuleSet",
+                            "description": "RuleSet defines an ordered set of WAF rules sourced from RuleSources."
+                        },
+                        {
+                            "name": "rulesources.waf.k8s.coraza.io",
+                            "version": "v1alpha1",
+                            "kind": "RuleSource",
+                            "displayName": "RuleSource",
+                            "description": "RuleSource holds SecLang rule text for consumption by RuleSets."
+                        },
+                        {
+                            "name": "ruledata.waf.k8s.coraza.io",
+                            "version": "v1alpha1",
+                            "kind": "RuleData",
+                            "displayName": "RuleData",
+                            "description": "RuleData holds data file content (e.g. for @pmFromFile) for consumption by RuleSets."
+                        }
+                    ],
+                    "required": [
+                        {
+                            "name": "envoyfilters.networking.istio.io",
+                            "version": "v1alpha3",
+                            "kind": "EnvoyFilter"
+                        }
+                    ]
+                },
+                "description": "Operator that manages Coraza Web Application Firewall enforcement for\nGateway API traffic, by configuring Istio WasmPlugin resources from\nRuleSet and Engine custom resources.\n\n### Features\n- Declarative WAF configuration via Kubernetes custom resources\n- Support for OWASP CoreRuleSet\n\n### Requirements\n- OpenShift 5.0+\n- A Gateway API implementation (currently only OpenShift Service Mesh and Istio are supported)",
+                "displayName": "Web Application Firewall",
+                "installModes": [
+                    {
+                        "type": "OwnNamespace",
+                        "supported": false
+                    },
+                    {
+                        "type": "SingleNamespace",
+                        "supported": false
+                    },
+                    {
+                        "type": "MultiNamespace",
+                        "supported": false
+                    },
+                    {
+                        "type": "AllNamespaces",
+                        "supported": true
+                    }
+                ],
+                "keywords": [
+                    "waf",
+                    "coraza",
+                    "security",
+                    "kubernetes",
+                    "gateway",
+                    "istio"
+                ],
+                "labels": {
+                    "operatorframework.io/arch.amd64": "supported",
+                    "operatorframework.io/arch.arm64": "supported",
+                    "operatorframework.io/os.linux": "supported"
+                },
+                "links": [
+                    {
+                        "name": "GitHub",
+                        "url": "https://github.com/networking-incubator/coraza-kubernetes-operator"
+                    },
+                    {
+                        "name": "Coraza WAF",
+                        "url": "https://coraza.io/"
+                    }
+                ],
+                "maintainers": [
+                    {
+                        "name": "networking-incubator",
+                        "email": "maintainers@coraza-kubernetes-operator.com"
+                    }
+                ],
+                "maturity": "alpha",
+                "minKubeVersion": "1.32.0",
+                "nativeAPIs": [
+                    {
+                        "group": "",
+                        "version": "v1",
+                        "kind": "Pod"
+                    }
+                ],
+                "provider": {
+                    "name": "networking-incubator",
+                    "url": "https://github.com/networking-incubator"
+                }
+            }
+        }
+    ],
+    "relatedImages": [
+        {
+            "name": "waf-operator",
+            "image": "registry.redhat.io/waf-1/waf-rhel9-operator@sha256:af674ea1095387aed8aecaadd36212091e045d0e7bfdd1f82908f2547d74c68c"
+        },
+        {
+            "name": "",
+            "image": "registry.redhat.io/waf-1/waf-operator-bundle@sha256:4fff6c6a81996435cca5e64a43ce2600c71b6cbe259af706bcd472fca07c9429"
+        }
+    ]
+}
