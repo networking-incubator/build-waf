@@ -165,10 +165,6 @@ spec:
         kind: RuleData
         name: ruledata.waf.k8s.coraza.io
         version: v1alpha1
-    required:
-      - name: envoyfilters.networking.istio.io
-        version: v1alpha3
-        kind: EnvoyFilter
   description: |-
     Operator that manages Coraza Web Application Firewall enforcement for
     Gateway API traffic, by configuring Istio WasmPlugin resources from
