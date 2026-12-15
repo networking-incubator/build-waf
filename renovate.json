@@ -7,6 +7,11 @@
         {
             "matchPackageNames": [ "*" ],
             "groupName": "all dependencies"
+        },
+        {
+            "matchPackageNames": ["registry.redhat.io/openshift5/ose-operator-registry-rhel9"],
+            "matchFileNames": ["images/catalog/v5-0/**"],
+            "allowedVersions": "v5.0"
         }
     ],
     "dockerfile": {
