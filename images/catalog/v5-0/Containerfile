@@ -57,7 +57,7 @@ LABEL operators.operatorframework.io.index.configs.v1=/configs \
 # Catalog contents
 # ---------------------------------------------------------------------------
 # Copy the catalog file into the well-known configs path.
-COPY images/catalog/v5-0/catalog.json /configs/waf/catalog.json
+COPY images/catalog/v5-0/waf-operator /configs/waf-operator
 
 # Validate the catalog and generate the serve cache. These run at build time
 # so a malformed catalog fails the build rather than at runtime.
