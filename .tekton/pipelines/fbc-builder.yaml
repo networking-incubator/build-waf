@@ -69,6 +69,14 @@ spec:
     description: Path to a file with build arguments for buildah, see https://www.mankier.com/1/buildah-build#--build-arg-file
     name: build-args-file
     type: string
+  - default: []
+    description: Arguments for the opm command executed by run-opm-command
+    name: opm-args
+    type: array
+  - default: ""
+    description: Path where the opm command writes its output
+    name: opm-output-path
+    type: string
   - default: ""
     description: Sets the image created time and the SOURCE_DATE_EPOCH build argument. On its own, it does not change file timestamps inside the layers (set rewrite-timestamp to "true" for that). Leave empty to keep the actual build time.
     name: source-date-epoch
@@ -172,9 +180,10 @@ spec:
     - name: ociArtifactExpiresAfter
       value: $(params.image-expires-after)
     - name: OPM_ARGS
-      value: []
+      value:
+      - $(params.opm-args[*])
     - name: OPM_OUTPUT_PATH
-      value: ""
+      value: $(params.opm-output-path)
     - name: IDMS_PATH
       value: ""
     runAfter:

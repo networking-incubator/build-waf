@@ -1,0 +1,14 @@
+schema: olm.template.basic
+entries:
+  - schema: olm.package
+    name: web-application-firewall
+    defaultChannel: stable-v0.7
+  - schema: olm.channel
+    name: stable-v0.7
+    package: web-application-firewall
+    entries:
+      - name: web-application-firewall.v0.7.0
+  - schema: olm.bundle
+    name: web-application-firewall.v0.7.0
+    package: web-application-firewall
+    image: registry.stage.redhat.io/waf-1/waf-operator-bundle@sha256:0192463ff2dd294548d246b23be766e81c634f6334bcf26b725c3762f65da30d
