@@ -39,13 +39,13 @@ arches:
     name: cpp
     evr: 11.5.0-17.el9_9
     sourcerpm: gcc-11.5.0-17.el9_9.src.rpm
-  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/aarch64/appstream/os/Packages/e/emacs-filesystem-27.2-18.el9_9.2.noarch.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/aarch64/appstream/os/Packages/e/emacs-filesystem-27.2-18.el9_9.3.noarch.rpm
     repoid: ubi-9-for-aarch64-appstream-rpms
-    size: 14696
-    checksum: sha256:cfec67fc3309e68f37e518ee1cf1be1315b65ce417fc857fe1aa3c9c4a2c0b53
+    size: 14803
+    checksum: sha256:2cb3f9ff21add5328e9fa1fbdb94b1627e0d09625bd4ee83ac1719edffc693ad
     name: emacs-filesystem
-    evr: 1:27.2-18.el9_9.2
-    sourcerpm: emacs-27.2-18.el9_9.2.src.rpm
+    evr: 1:27.2-18.el9_9.3
+    sourcerpm: emacs-27.2-18.el9_9.3.src.rpm
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/aarch64/appstream/os/Packages/g/gcc-11.5.0-17.el9_9.aarch64.rpm
     repoid: ubi-9-for-aarch64-appstream-rpms
     size: 31285684
@@ -767,12 +767,12 @@ arches:
     checksum: sha256:8fdb79c80877a829abcf38f374d20e4ce1416646128535ade2cf988f4bbc8eea
     name: cmake
     evr: 3.31.8-3.el9
-  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/aarch64/appstream/source/SRPMS/Packages/e/emacs-27.2-18.el9_9.2.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/aarch64/appstream/source/SRPMS/Packages/e/emacs-27.2-18.el9_9.3.src.rpm
     repoid: ubi-9-for-aarch64-appstream-source-rpms
-    size: 44840272
-    checksum: sha256:b32f3b25a3eacac0ae61215593f941aaeaa127a970fc7155e4746ad2d7754f7e
+    size: 44841464
+    checksum: sha256:06b8b9b43e50f96a035915ac4f277e4ba995338219842746994cb5950cd38c3e
     name: emacs
-    evr: 1:27.2-18.el9_9.2
+    evr: 1:27.2-18.el9_9.3
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/aarch64/appstream/source/SRPMS/Packages/g/git-2.52.1-1.el9_9.src.rpm
     repoid: ubi-9-for-aarch64-appstream-source-rpms
     size: 8019799
@@ -1153,13 +1153,13 @@ arches:
     name: cpp
     evr: 11.5.0-17.el9_9
     sourcerpm: gcc-11.5.0-17.el9_9.src.rpm
-  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/appstream/os/Packages/e/emacs-filesystem-27.2-18.el9_9.2.noarch.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/appstream/os/Packages/e/emacs-filesystem-27.2-18.el9_9.3.noarch.rpm
     repoid: ubi-9-for-x86_64-appstream-rpms
-    size: 14696
-    checksum: sha256:cfec67fc3309e68f37e518ee1cf1be1315b65ce417fc857fe1aa3c9c4a2c0b53
+    size: 14803
+    checksum: sha256:2cb3f9ff21add5328e9fa1fbdb94b1627e0d09625bd4ee83ac1719edffc693ad
     name: emacs-filesystem
-    evr: 1:27.2-18.el9_9.2
-    sourcerpm: emacs-27.2-18.el9_9.2.src.rpm
+    evr: 1:27.2-18.el9_9.3
+    sourcerpm: emacs-27.2-18.el9_9.3.src.rpm
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/appstream/os/Packages/g/gcc-11.5.0-17.el9_9.x86_64.rpm
     repoid: ubi-9-for-x86_64-appstream-rpms
     size: 33982315
@@ -1867,12 +1867,12 @@ arches:
     checksum: sha256:8fdb79c80877a829abcf38f374d20e4ce1416646128535ade2cf988f4bbc8eea
     name: cmake
     evr: 3.31.8-3.el9
-  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/appstream/source/SRPMS/Packages/e/emacs-27.2-18.el9_9.2.src.rpm
+  - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/appstream/source/SRPMS/Packages/e/emacs-27.2-18.el9_9.3.src.rpm
     repoid: ubi-9-for-x86_64-appstream-source-rpms
-    size: 44840272
-    checksum: sha256:b32f3b25a3eacac0ae61215593f941aaeaa127a970fc7155e4746ad2d7754f7e
+    size: 44841464
+    checksum: sha256:06b8b9b43e50f96a035915ac4f277e4ba995338219842746994cb5950cd38c3e
     name: emacs
-    evr: 1:27.2-18.el9_9.2
+    evr: 1:27.2-18.el9_9.3
   - url: https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi9/9/x86_64/appstream/source/SRPMS/Packages/g/git-2.52.1-1.el9_9.src.rpm
     repoid: ubi-9-for-x86_64-appstream-source-rpms
     size: 8019799
