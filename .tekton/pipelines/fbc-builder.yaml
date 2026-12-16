@@ -78,6 +78,10 @@ spec:
     name: opm-output-path
     type: string
   - default: ""
+    description: Path to an ImageDigestMirrorSet YAML for opm to resolve image references
+    name: idms-path
+    type: string
+  - default: ""
     description: Sets the image created time and the SOURCE_DATE_EPOCH build argument. On its own, it does not change file timestamps inside the layers (set rewrite-timestamp to "true" for that). Leave empty to keep the actual build time.
     name: source-date-epoch
     type: string
@@ -185,7 +189,7 @@ spec:
     - name: OPM_OUTPUT_PATH
       value: $(params.opm-output-path)
     - name: IDMS_PATH
-      value: ""
+      value: $(params.idms-path)
     runAfter:
     - fbc-inject-lifecycle
     taskRef:

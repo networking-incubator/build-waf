@@ -37,15 +37,8 @@ spec:
   - name: build-args
     value:
       - CATALOG_VERSION=v5.0
-  - name: opm-args
-    value:
-      - alpha
-      - render-template
-      - basic
-      - --migrate-level=bundle-object-to-csv-metadata
-      - images/catalog/v5-0/catalog-template.yaml
-  - name: opm-output-path
-    value: images/catalog/v5-0/web-application-firewall/catalog.json
+  - name: idms-path
+    value: .tekton/images-mirror-set.yaml
   pipelineRef:
     resolver: git
     params:
