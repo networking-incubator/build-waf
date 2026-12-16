@@ -9,4 +9,4 @@ entries:
     entries:
       - name: web-application-firewall.v0.7.0
   - schema: olm.bundle
-    image: registry.redhat.io/waf-1/waf-operator-bundle@sha256:0192463ff2dd294548d246b23be766e81c634f6334bcf26b725c3762f65da30d
+    image: registry.stage.redhat.io/waf-1/waf-operator-bundle@sha256:6e1934f4db28280e80cb822777182138d0fddb2ac8234189fff0843747387f48
