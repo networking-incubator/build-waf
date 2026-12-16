@@ -6,4 +6,5 @@ spec:
   imageDigestMirrors:
   - mirrors:
     - quay.io/redhat-user-workloads/waf-tenant/waf-0-7/waf-operator-bundle
+    - registry.stage.redhat.io/waf-1/waf-operator-bundle
     source: registry.redhat.io/waf-1/waf-operator-bundle

@@ -34,6 +34,8 @@ spec:
   - name: build-args
     value:
       - CATALOG_VERSION=v5.0
+  - name: idms-path
+    value: .tekton/images-mirror-set.yaml
   pipelineRef:
     resolver: git
     params:
